@@ -1436,7 +1436,7 @@ cdef packed struct LBandTrackerStatus_TrackData:
     u1 Status
     u1 SVID
     u2 LockTime
-    u2 Source
+    u1 Source
 
 cdef packed struct LBandBeams:
     u4 TOW
@@ -1620,7 +1620,7 @@ cdef packed struct IPStatus:
     u1[16] Gateway
     u1 Netmask
     u1[3] Reserved
-    c1[33] HostName
+    c1[32] HostName
 
 
 cdef packed struct DynDNSStatus:
@@ -1776,7 +1776,7 @@ cdef packed struct ASCIIIn:
     u2 StringLn
     c1[20] SensorModel
     c1[20] SensorType
-    u1[60] Reserved2
+    u1[20] Reserved2
     c1 * ASCIIString
 
 

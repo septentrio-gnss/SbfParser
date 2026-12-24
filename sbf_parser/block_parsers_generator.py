@@ -54,9 +54,12 @@ SUB_BLOCK_HANDLERS = {
     "BaseVectorCart": ("VectorInfoCart", "BaseVectorCart_VectorInfoCart"),
     "BaseVectorGeod": ("VectorInfoGeod", "BaseVectorGeod_VectorInfoGeod"),
     "GEOFastCorr": ("FastCorr", "GEOFastCorr_FastCorr"),
+    "GEOLongTermCorr": ("LTCorr", "GEOLongTermCorr_LTCorr"),
     "GEOIonoDelay": ("IDC", "GEOIonoDelay_IDC"),
     "GEOServiceLevel": ("ServiceRegion", "GEOServiceLevel_ServiceRegion"),
     "GEOClockEphCovMatrix": ("CovMatrix", "GEOClockEphCovMatrix_CovMatrix"),
+    "ExtEventBaseVectGeod": ("ExtEventVectorInfoGeod", "ExtEventVectorInfoGeod"),
+    "LBandBeams": ("BeamInfo", "Beaminfo"),
     "LBandTrackerStatus": ("TrackData", "LBandTrackerStatus_TrackData"),
     "GISStatus": ("DatabaseStatus", "DatabaseStatus"),
     "InputLink": ("InputStats", "InputLink_InputStats"),
@@ -87,14 +90,29 @@ def get_block_structure(block_name: str) -> List[Tuple[str, str]]:
 def generate_parser_function(block_name: str) -> str:
     """Generate a Cython parser function for a block structure."""
     # Function signature
-    code = f"def {block_name}_toDict(c1 * data):\n"
-    code += f"    cdef {block_name} * sb0 = <{block_name} *>data\n\n"
+    fields = get_block_structure(block_name)
+    if fields[-1][1].endswith('[..]'):
+        # The last field runs to the end of the block, so the length is needed
+        code = f"def {block_name}_toDict(bytes data):\n"
+        code += f"    cdef {block_name} * sb0 = <{block_name} *><c1 *>data\n\n"
+    else:
+        code = f"def {block_name}_toDict(c1 * data):\n"
+        code += f"    cdef {block_name} * sb0 = <{block_name} *>data\n\n"
     
     # Create dictionary for main block
     code += "    block_dict = {\n"
-    fields = get_block_structure(block_name)
+    array_end = None # end of the last array of dynamic size, if any
     for name, type_ in fields:
-        conversion = get_c_type_conversion('sb0', name, type_)
+        if type_.endswith('[..]'):
+            conversion = f"data[(<c1*>&sb0.{name}) - (<c1*>sb0):]"
+        elif array_end is not None:
+            # The struct can't give the offset of a field that follows a dynamic array
+            conversion = f"(<{type_}*>({array_end}))[0]"
+        else:
+            conversion = get_c_type_conversion('sb0', name, type_)
+            if '[' in type_ and not type_.split('[')[1].rstrip(']').isdigit():
+                size = conversion.split('[0:')[1].rstrip(']')
+                array_end = f"<c1*>&sb0.{name} + {size}"
         code += f"        '{name}': {conversion},\n"
     code += "    }\n\n"
     
