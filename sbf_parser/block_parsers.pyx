@@ -1262,6 +1262,31 @@ def GEOLongTermCorr_toDict(c1 * data):
         'Reserved': (<c1*>&sb0.Reserved)[0:3],
     }
 
+    sub_block_list = []
+    cdef GEOLongTermCorr_LTCorr subblock
+    cdef size_t i = sizeof(GEOLongTermCorr)
+    for _ in xrange(sb0.N):
+        subblock = (<GEOLongTermCorr_LTCorr*>(data + i))[0]
+        i += sb0.SBLength
+
+        sub_block_dict = {
+            'VelocityCode': subblock.VelocityCode,
+            'PRNMaskNo': subblock.PRNMaskNo,
+            'IODP': subblock.IODP,
+            'IODE': subblock.IODE,
+            'dx': subblock.dx,
+            'dy': subblock.dy,
+            'dz': subblock.dz,
+            'dxRate': subblock.dxRate,
+            'dyRate': subblock.dyRate,
+            'dzRate': subblock.dzRate,
+            'da_f0': subblock.da_f0,
+            'da_f1': subblock.da_f1,
+            't_oe': subblock.t_oe,
+        }
+        sub_block_list.append(sub_block_dict)
+    block_dict['LTCorr'] = sub_block_list
+
     return block_dict
 
 BLOCKPARSERS['GEOLongTermCorr'] = GEOLongTermCorr_toDict
@@ -1934,6 +1959,33 @@ def ExtEventBaseVectGeod_toDict(c1 * data):
         'SBLength': sb0.SBLength,
     }
 
+    sub_block_list = []
+    cdef ExtEventVectorInfoGeod subblock
+    cdef size_t i = sizeof(ExtEventBaseVectGeod)
+    for _ in xrange(sb0.N):
+        subblock = (<ExtEventVectorInfoGeod*>(data + i))[0]
+        i += sb0.SBLength
+
+        sub_block_dict = {
+            'NrSV': subblock.NrSV,
+            'Error': subblock.Error,
+            'Mode': subblock.Mode,
+            'Misc': subblock.Misc,
+            'DeltaEast': subblock.DeltaEast,
+            'DeltaNorth': subblock.DeltaNorth,
+            'DeltaUp': subblock.DeltaUp,
+            'DeltaVe': subblock.DeltaVe,
+            'DeltaVn': subblock.DeltaVn,
+            'DeltaVu': subblock.DeltaVu,
+            'Azimuth': subblock.Azimuth,
+            'Elevation': subblock.Elevation,
+            'ReferenceID': subblock.ReferenceID,
+            'CorrAge': subblock.CorrAge,
+            'SignalInfo': subblock.SignalInfo,
+        }
+        sub_block_list.append(sub_block_dict)
+    block_dict['ExtEventVectorInfoGeod'] = sub_block_list
+
     return block_dict
 
 BLOCKPARSERS['ExtEventBaseVectGeod'] = ExtEventBaseVectGeod_toDict
@@ -1960,15 +2012,15 @@ def ExtEventAttEuler_toDict(c1 * data):
 
 BLOCKPARSERS['ExtEventAttEuler'] = ExtEventAttEuler_toDict
 
-def DiffCorrIn_toDict(c1 * data):
-    cdef DiffCorrIn * sb0 = <DiffCorrIn *>data
+def DiffCorrIn_toDict(bytes data):
+    cdef DiffCorrIn * sb0 = <DiffCorrIn *><c1 *>data
 
     block_dict = {
         'TOW': sb0.TOW,
         'WNc': sb0.WNc,
         'Mode': sb0.Mode,
         'Source': sb0.Source,
-        'MessageContent': sb0.MessageContent,
+        'MessageContent': data[(<c1*>&sb0.MessageContent) - (<c1*>sb0):],
     }
 
     return block_dict
@@ -2060,6 +2112,22 @@ def LBandBeams_toDict(c1 * data):
         'SBLength': sb0.SBLength,
     }
 
+    sub_block_list = []
+    cdef Beaminfo subblock
+    cdef size_t i = sizeof(LBandBeams)
+    for _ in xrange(sb0.N):
+        subblock = (<Beaminfo*>(data + i))[0]
+        i += sb0.SBLength
+
+        sub_block_dict = {
+            'SVID': subblock.SVID,
+            'SatName': (<c1*>&subblock.SatName)[0:9],
+            'SatLongitude': subblock.SatLongitude,
+            'BeamFreq': subblock.BeamFreq,
+        }
+        sub_block_list.append(sub_block_dict)
+    block_dict['BeamInfo'] = sub_block_list
+
     return block_dict
 
 BLOCKPARSERS['LBandBeams'] = LBandBeams_toDict
@@ -2073,7 +2141,7 @@ def LBandRaw_toDict(c1 * data):
         'N': sb0.N,
         'Frequency': sb0.Frequency,
         'UserData': (<c1*>&sb0.UserData)[0:sb0.N],
-        'Channel': sb0.Channel,
+        'Channel': (<u1*>(<c1*>&sb0.UserData + sb0.N))[0],
     }
 
     return block_dict
@@ -2327,7 +2395,7 @@ def IPStatus_toDict(c1 * data):
         'Gateway': (<c1*>&sb0.Gateway)[0:16],
         'Netmask': sb0.Netmask,
         'Reserved': (<c1*>&sb0.Reserved)[0:3],
-        'HostName': (<c1*>&sb0.HostName)[0:33],
+        'HostName': (<c1*>&sb0.HostName)[0:32],
     }
 
     return block_dict
@@ -2604,7 +2672,7 @@ def EncapsulatedOutput_toDict(c1 * data):
         'Reserved': sb0.Reserved,
         'N': sb0.N,
         'ReservedId': sb0.ReservedId,
-        'Payload': sb0.Payload,
+        'Payload': (<c1*>&sb0.Payload)[0:sb0.N],
     }
 
     return block_dict

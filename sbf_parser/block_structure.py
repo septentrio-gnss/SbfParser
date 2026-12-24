@@ -1464,7 +1464,7 @@ DiffCorrIn = (
     ('WNc', 'u2'),
     ('Mode', 'u1'),
     ('Source', 'u1'),
-    ('MessageContent', 'c1*'),
+    ('MessageContent', 'u1[..]'),
 )
 
 BaseStation = (
@@ -1509,7 +1509,7 @@ LBandTrackerStatus_TrackData = (
     ('Status', 'u1'),
     ('SVID', 'u1'),
     ('LockTime', 'u2'),
-    ('Source', 'u2'),
+    ('Source', 'u1'),
 )
 
 LBandBeams = (
@@ -1696,7 +1696,7 @@ IPStatus = (
     ('Gateway', 'u1[16]'),
     ('Netmask', 'u1'),
     ('Reserved', 'u1[3]'),
-    ('HostName', 'c1[33]'),
+    ('HostName', 'c1[32]'),
 )
 
 DynDNSStatus = (
@@ -1865,5 +1865,5 @@ EncapsulatedOutput = (
     ('Reserved', 'u1'),
     ('N', 'u2'),
     ('ReservedId', 'u2'),
-    ('Payload', 'u1*'),
+    ('Payload', 'u1[N]'),
 )
